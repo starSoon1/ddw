@@ -1,0 +1,416 @@
+local CoreGui = game:GetService("CoreGui")
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local StarterGui = game:GetService("StarterGui")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local LocalPlayer = Players.LocalPlayer
+local GuiTarget = (gethui and gethui()) or CoreGui
+
+local Notify
+pcall(function()
+    Notify = loadstring(game:HttpGet("https://raw.githubusercontent.com/Mainery-foxxie/Main/refs/heads/main/UI%20Libary/Nofication/BocusLuke.lua"))()
+end)
+
+local ICON_URL = "rbxassetid://95215385307708"
+
+local function CustomNotify(title, text)
+    if Notify then
+        pcall(function()
+            Notify:Notify({
+                Title = title,
+                Description = text,
+            }, {
+                OutlineColor = Color3.fromRGB(0, 225, 255),
+                Time = 3,
+                Type = "image",
+            }, {
+                Image = ICON_URL,
+                ImageColor = Color3.fromRGB(255, 255, 255),
+            })
+        end)
+    else
+        StarterGui:SetCore("SendNotification", {
+            Title = title;
+            Text = text;
+            Duration = 3;
+        })
+    end
+end
+
+local Theme = {
+    Main = Color3.fromRGB(15, 15, 15),
+    Accent = Color3.fromRGB(0, 225, 255), 
+    TextLight = Color3.fromRGB(255, 255, 255),
+    Rounding = UDim.new(0, 10),
+    TextureID = "rbxassetid://95393085240322",
+    MiniTextureID = "rbxassetid://95215385307708"
+}
+
+local EgiXploitGui = Instance.new("ScreenGui")
+EgiXploitGui.Name = "EgiXploit_FunTown"
+EgiXploitGui.Parent = GuiTarget
+EgiXploitGui.ResetOnSpawn = false
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 420, 0, 320)
+MainFrame.Position = UDim2.new(0.5, -210, 0.5, -160)
+MainFrame.BackgroundTransparency = 1 
+MainFrame.Active = true
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = EgiXploitGui
+
+local MainCorner = Instance.new("UICorner", MainFrame)
+MainCorner.CornerRadius = Theme.Rounding
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Name = "MainStroke"
+MainStroke.Thickness = 2.5
+MainStroke.Color = Theme.Accent
+MainStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+MainStroke.LineJoinMode = Enum.LineJoinMode.Round
+MainStroke.Parent = MainFrame
+
+local StrokeGradient = Instance.new("UIGradient")
+StrokeGradient.Name = "StrokeGradient"
+StrokeGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0.00, Theme.Accent),
+    ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(0.50, Theme.Accent),
+    ColorSequenceKeypoint.new(0.75, Color3.fromRGB(0, 100, 150)),
+    ColorSequenceKeypoint.new(1.00, Theme.Accent),
+})
+StrokeGradient.Parent = MainStroke
+
+task.spawn(function()
+    while MainStroke and MainStroke.Parent do
+        for i = 0, 360, 3 do
+            if StrokeGradient and StrokeGradient.Parent then
+                StrokeGradient.Rotation = i
+            end
+            task.wait(0.01)
+        end
+    end
+end)
+
+local BackgroundImage = Instance.new("ImageLabel")
+BackgroundImage.Size = UDim2.new(1, 0, 1, 0)
+BackgroundImage.BackgroundColor3 = Theme.Main
+BackgroundImage.BackgroundTransparency = 0.3 
+BackgroundImage.Image = Theme.TextureID
+BackgroundImage.ImageTransparency = 0 
+BackgroundImage.ScaleType = Enum.ScaleType.Crop 
+BackgroundImage.ZIndex = 0 
+BackgroundImage.Parent = MainFrame
+Instance.new("UICorner", BackgroundImage).CornerRadius = Theme.Rounding
+
+for i = 1, 15 do
+    local ball = Instance.new("Frame")
+    ball.Size = UDim2.new(0, math.random(2, 3), 0, math.random(2, 3))
+    ball.Position = UDim2.new(math.random(2, 98) / 100, 0, math.random(2, 98) / 100, 0)
+    ball.BackgroundColor3 = Theme.Accent
+    ball.BackgroundTransparency = math.random(30, 60) / 100
+    ball.BorderSizePixel = 0
+    ball.ZIndex = 1
+    ball.Parent = MainFrame
+    Instance.new("UICorner", ball).CornerRadius = UDim.new(1, 0)
+    
+    task.spawn(function()
+        local startX = ball.Position.X.Scale
+        local startY = ball.Position.Y.Scale
+        local phase = math.random() * math.pi * 2
+        local speedMult = 1.0 + math.random() * 1.4
+        while ball and ball.Parent do
+            local t = tick() + phase
+            local newX = startX + math.sin(t * speedMult) * 0.05
+            local newY = startY + math.cos(t * speedMult * 0.8) * 0.04
+            ball.Position = UDim2.new(math.clamp(newX, 0.01, 0.99), 0, math.clamp(newY, 0.01, 0.99), 0)
+            ball.BackgroundTransparency = 0.3 + math.sin(t * 3 + phase) * 0.2
+            task.wait(0.03)
+        end
+    end)
+end
+
+local MiniImage = Instance.new("ImageLabel")
+MiniImage.Size = UDim2.new(1, 0, 1, 0)
+MiniImage.Position = UDim2.new(0.5, 0, 0.5, 0)
+MiniImage.AnchorPoint = Vector2.new(0.5, 0.5)
+MiniImage.BackgroundTransparency = 1
+MiniImage.Image = Theme.MiniTextureID
+MiniImage.Visible = false
+MiniImage.ZIndex = 15
+MiniImage.Active = true
+MiniImage.Parent = MainFrame
+Instance.new("UICorner", MiniImage).CornerRadius = Theme.Rounding
+
+local function MakeDraggable(frame, handle)
+    local dragging, dragInput, dragStart, startPos
+    handle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = frame.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
+        end
+    end)
+    handle.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+
+local Topbar = Instance.new("Frame")
+Topbar.Size = UDim2.new(1, 0, 0, 40)
+Topbar.BackgroundTransparency = 1 
+Topbar.ZIndex = 10
+Topbar.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(0, 300, 1, 0)
+Title.Position = UDim2.new(0, 15, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "Obby For UGC - EgiXploit"
+Title.TextColor3 = Theme.Accent
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 13
+Title.ZIndex = 11
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Topbar
+
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 30, 0, 30)
+MinBtn.Position = UDim2.new(1, -40, 0.5, -15)
+MinBtn.BackgroundTransparency = 1
+MinBtn.Text = "-"
+MinBtn.TextColor3 = Theme.TextLight
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.TextSize = 20
+MinBtn.ZIndex = 25
+MinBtn.Parent = Topbar
+
+MakeDraggable(MainFrame, Topbar)
+MakeDraggable(MainFrame, MiniImage)
+
+local MainContent = Instance.new("Frame")
+MainContent.Size = UDim2.new(1, 0, 1, -40)
+MainContent.Position = UDim2.new(0, 0, 0, 40)
+MainContent.BackgroundTransparency = 1
+MainContent.ZIndex = 5
+MainContent.Parent = MainFrame
+
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 100, 1, 0)
+Sidebar.BackgroundTransparency = 0.85
+Sidebar.BackgroundColor3 = Color3.new(0,0,0)
+Sidebar.ZIndex = 5
+Sidebar.Parent = MainContent
+
+local TabContainer = Instance.new("ScrollingFrame")
+TabContainer.Size = UDim2.new(1, 0, 1, -10)
+TabContainer.BackgroundTransparency = 1
+TabContainer.ScrollBarThickness = 0
+TabContainer.Parent = Sidebar
+local TabListLayout = Instance.new("UIListLayout", TabContainer)
+TabListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+TabListLayout.Padding = UDim.new(0, 5)
+
+local ContentArea = Instance.new("Frame")
+ContentArea.Size = UDim2.new(1, -100, 1, 0)
+ContentArea.Position = UDim2.new(0, 100, 0, 0)
+ContentArea.BackgroundTransparency = 1
+ContentArea.Parent = MainContent
+
+local minimized = false
+local originalSize = UDim2.new(0, 420, 0, 320)
+local shrinkSize = UDim2.new(0, 55, 0, 55)
+
+MinBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    if minimized then
+        Title.Visible = false
+        MainContent.Visible = false
+        TweenService:Create(BackgroundImage, TweenInfo.new(0.2), {ImageTransparency = 1}):Play()
+        MiniImage.Visible = true
+        MinBtn.Text = "" 
+        
+        TweenService:Create(MinBtn, TweenInfo.new(0.2), {Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(0, 0, 0, 0)}):Play()
+        TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Size = shrinkSize}):Play()
+    else
+        Title.Visible = true
+        MainContent.Visible = true
+        TweenService:Create(BackgroundImage, TweenInfo.new(0.3), {ImageTransparency = 0}):Play()
+        MiniImage.Visible = false
+        MinBtn.Text = "-"
+        
+        TweenService:Create(MinBtn, TweenInfo.new(0.2), {Size = UDim2.new(0, 30, 0, 30), Position = UDim2.new(1, -40, 0.5, -15)}):Play()
+        TweenService:Create(MainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = originalSize}):Play()
+    end
+end)
+
+local function AddTab(name)
+    local TabBtn = Instance.new("TextButton")
+    TabBtn.Size = UDim2.new(0, 85, 0, 30)
+    TabBtn.BackgroundColor3 = Theme.Accent
+    TabBtn.BackgroundTransparency = 0.75
+    TabBtn.Text = name
+    TabBtn.TextColor3 = Theme.TextLight
+    TabBtn.Font = Enum.Font.GothamBold
+    TabBtn.TextSize = 10
+    TabBtn.ZIndex = 6
+    TabBtn.Parent = TabContainer
+    Instance.new("UICorner", TabBtn).CornerRadius = UDim.new(0, 5)
+    
+    TabBtn.MouseEnter:Connect(function()
+        if TabBtn.BackgroundTransparency ~= 0.4 then
+            TweenService:Create(TabBtn, TweenInfo.new(0.2), {BackgroundTransparency = 0.6}):Play()
+        end
+    end)
+    TabBtn.MouseLeave:Connect(function()
+        if TabBtn.BackgroundTransparency ~= 0.4 then
+            TweenService:Create(TabBtn, TweenInfo.new(0.2), {BackgroundTransparency = 0.75}):Play()
+        end
+    end)
+    
+    local Page = Instance.new("ScrollingFrame")
+    Page.Size = UDim2.new(1, -10, 1, -10)
+    Page.Position = UDim2.new(0, 5, 0, 5)
+    Page.Visible = false
+    Page.BackgroundTransparency = 1
+    Page.ScrollBarThickness = 2
+    Page.ScrollBarImageColor3 = Theme.Accent
+    Page.Parent = ContentArea
+    
+    local PageLayout = Instance.new("UIListLayout", Page)
+    PageLayout.Padding = UDim.new(0, 8)
+    PageLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+    PageLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        Page.CanvasSize = UDim2.new(0, 0, 0, PageLayout.AbsoluteContentSize.Y + 10)
+    end)
+    
+    TabBtn.MouseButton1Click:Connect(function()
+        for _, p in pairs(ContentArea:GetChildren()) do if p:IsA("ScrollingFrame") then p.Visible = false end end
+        Page.Visible = true
+        for _, b in pairs(TabContainer:GetChildren()) do if b:IsA("TextButton") then b.BackgroundTransparency = 0.75 end end
+        TabBtn.BackgroundTransparency = 0.4
+    end)
+    return Page
+end
+
+local function CreateButton(name, parent, callback)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(0, 280, 0, 38)
+    Btn.BackgroundColor3 = Theme.Accent
+    Btn.BackgroundTransparency = 0.5
+    Btn.Text = name
+    Btn.TextColor3 = Theme.TextLight
+    Btn.Font = Enum.Font.GothamBlack
+    Btn.TextSize = 11
+    Btn.ZIndex = 6
+    Btn.Parent = parent
+    Instance.new("UICorner", Btn)
+    
+    Btn.MouseEnter:Connect(function()
+        TweenService:Create(Btn, TweenInfo.new(0.2), {BackgroundTransparency = 0.3}):Play()
+    end)
+    Btn.MouseLeave:Connect(function()
+        TweenService:Create(Btn, TweenInfo.new(0.2), {BackgroundTransparency = 0.5}):Play()
+    end)
+    
+    Btn.MouseButton1Click:Connect(function()
+        callback(Btn)
+    end)
+end
+
+CustomNotify("EgiXploit", "Obby Script Loaded Successfully")
+
+local MainTab = AddTab("Main")
+MainTab.Visible = true 
+
+local CreditsTab = AddTab("Credits")
+
+local autoCheckpointToggle = false
+local autoRebirthToggle = false
+
+CreateButton("Auto Checkpoint", MainTab, function(btn)
+    autoCheckpointToggle = not autoCheckpointToggle
+    if autoCheckpointToggle then
+        btn.BackgroundTransparency = 0.2
+        CustomNotify("Auto Checkpoint", "Auto Checkpoint Enabled")
+        task.spawn(function()
+            local checkpointFolder = workspace:WaitForChild("Checkpoints")
+            local index = 1
+
+            while autoCheckpointToggle do
+                local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+                local hrp = character:FindFirstChild("HumanoidRootPart")
+                
+                if hrp then
+                    local nextCheckpoint = checkpointFolder:FindFirstChild(tostring(index))
+                    
+                    if nextCheckpoint and nextCheckpoint:IsA("BasePart") then
+                        hrp.CFrame = CFrame.new(nextCheckpoint.Position + Vector3.new(0, 3, 0))
+                        
+                        local touchInterest = nextCheckpoint:FindFirstChildWhichIsA("TouchTransmitter") or nextCheckpoint:FindFirstChild("TouchInterest")
+                        if touchInterest then
+                            firetouchinterest(hrp, nextCheckpoint, 0)
+                            task.wait()
+                            firetouchinterest(hrp, nextCheckpoint, 1)
+                        end
+                        
+                        task.wait(0.5)
+                        index = index + 1
+                    else
+                        CustomNotify("Auto Checkpoint", "Finished! No more checkpoints left.")
+                        autoCheckpointToggle = false
+                        btn.BackgroundTransparency = 0.5
+                        break
+                    end
+                else
+                    task.wait(0.5)
+                end
+            end
+        end)
+    else
+        btn.BackgroundTransparency = 0.5
+        CustomNotify("Auto Checkpoint", "Auto Checkpoint Disabled")
+    end
+end)
+
+CreateButton("Auto Rebirth", MainTab, function(btn)
+    autoRebirthToggle = not autoRebirthToggle
+    if autoRebirthToggle then
+        btn.BackgroundTransparency = 0.2
+        CustomNotify("Auto Rebirth", "Auto Rebirth Enabled")
+        task.spawn(function()
+            while autoRebirthToggle do
+                local rebirthEvent = ReplicatedStorage:FindFirstChild("RebirthEvent")
+                if rebirthEvent then
+                    rebirthEvent:FireServer()
+                end
+                task.wait(1)
+            end
+        end)
+    else
+        btn.BackgroundTransparency = 0.5
+        CustomNotify("Auto Rebirth", "Auto Rebirth Disabled")
+    end
+end)
+
+CreateButton("YouTube Channel", CreditsTab, function(btn)
+    if setclipboard then 
+        setclipboard("https://www.youtube.com/@EgiXploit") 
+        CustomNotify("EgiXploit", "YouTube Link Copied to Clipboard") 
+    end
+end)
